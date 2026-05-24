@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracking Delivery Order – SITTA UT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>[v-cloak] { display: none; }</style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand"><i data-lucide="graduation-cap"></i> SITTA – Universitas Terbuka</div>
+    <nav>
+      <a href="index.html">Beranda</a>
+      <a href="stok.html">Stok Bahan Ajar</a>
+      <a href="tracking.html" class="active">Tracking DO</a>
+    </nav>
+  </header>
+
+  <div id="tracking-app" v-cloak>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="container" style="margin-bottom:0;padding-bottom:0;">
+        <h1><i data-lucide="truck"></i> Tracking Delivery Order</h1>
+        <p>Buat dan lacak status pengiriman bahan ajar ke mahasiswa</p>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <!-- Summary Strip -->
+      <div class="summary-strip">
+        <div class="summary-card">
+          <div class="val val-total" v-text="doList.length"></div>
+          <div class="lbl">Total DO</div>
+        </div>
+        <div class="summary-card">
+          <div class="val" style="color:#1e8449;" v-text="jumlahTerkirim"></div>
+          <div class="lbl"><i data-lucide="check-circle"></i> Terkirim</div>
+        </div>
+        <div class="summary-card">
+          <div class="val" style="color:#d35400;" v-text="jumlahProses"></div>
+          <div class="lbl"><i data-lucide="clock"></i> Dalam Proses</div>
+        </div>
+        <div class="summary-card">
+          <div class="val" style="color:#1a4e8a;" v-text="formatRupiah(totalNilaiDO)"></div>
+          <div class="lbl">Total Nilai DO</div>
+        </div>
+      </div>
+
+      <!-- Tombol Buat DO Baru -->
+      <div style="margin-bottom:1rem;display:flex;justify-content:flex-end;">
+        <button class="btn btn-success" @click="bukaFormDO"><i data-lucide="plus"></i> Buat Delivery Order Baru</button>
+      </div>
+
+      <div class="tracking-grid">
+
+        <!-- ── Daftar DO ── -->
+        <div>
+          <div class="card" style="padding:.9rem 1rem;">
+            <div class="card-title"><i data-lucide="clipboard-list"></i> Daftar Delivery Order</div>
+
+            <!-- Filter DO -->
+            <div class="form-group" style="margin-bottom:.9rem;">
+              <input
+                type="text"
+                v-model="searchDO"
+                placeholder="&#128269; Cari nomor DO / nama / NIM..."
+                style="width:100%;"
+              />
+            </div>
+
+            <div v-if="doListFiltered.length === 0" style="text-align:center;color:#999;padding:1rem;">
+              Belum ada data DO.
+            </div>
+
+            <div
+              v-for="doItem in doListFiltered"
+              :key="doItem.nomorDO"
+              class="do-list-item"
+              :class="{ selected: selectedDO && selectedDO.nomorDO === doItem.nomorDO }"
+              @click="pilihDO(doItem)"
+            >
+              <div>
+                <div class="do-number" v-text="doItem.nomorDO"></div>
+                <div class="do-name">{{ doItem.nama }} &middot; {{ doItem.nim }}</div>
+              </div>
+              <div>
+                <span
+                  class="badge"
+                  :class="statusBadgeClass(doItem.statusTerakhir)"
+                  v-text="doItem.statusTerakhir"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Detail DO & Stepper ── -->
+        <div>
+          <!-- Placeholder jika belum pilih DO -->
+          <div v-if="!selectedDO" class="card" style="text-align:center;color:#aaa;padding:2.5rem;">
+            <i data-lucide="clipboard-list"></i> Pilih salah satu DO dari daftar untuk melihat detail &amp; status pengiriman.
+          </div>
+
+          <!-- Detail DO -->
+          <div v-if="selectedDO" class="card">
+            <div class="card-title"><i data-lucide="truck"></i> Detail DO – {{ selectedDO.nomorDO }}</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem;font-size:.88rem;margin-bottom:1.2rem;">
+              <div><span style="color:#777;">NIM:</span> <strong v-text="selectedDO.nim"></strong></div>
+              <div><span style="color:#777;">Nama:</span> <strong v-text="selectedDO.nama"></strong></div>
+              <div><span style="color:#777;">Ekspedisi:</span> <strong v-text="selectedDO.ekspedisi"></strong></div>
+              <div><span style="color:#777;">Tgl Kirim:</span> <strong v-text="selectedDO.tanggalKirim"></strong></div>
+              <div><span style="color:#777;">Paket:</span> <strong v-text="selectedDO.kodePaket + ' – ' + selectedDO.namaPaket"></strong></div>
+              <div><span style="color:#777;">Total Harga:</span> <strong v-text="formatRupiah(selectedDO.totalHarga)"></strong></div>
+            </div>
+
+            <!-- Isi Paket -->
+            <div class="paket-detail" style="margin-bottom:1.2rem;">
+              <strong><i data-lucide="book-open"></i> Isi Paket:</strong>
+              <ul>
+                <li v-for="buku in selectedDO.isiBuku" :key="buku.kode">
+                  {{ buku.kode }} – {{ buku.judul }}
+                </li>
+              </ul>
+            </div>
+
+            <!-- Stepper -->
+            <div class="card-title"><i data-lucide="clock"></i> Status Pengiriman</div>
+            <div class="stepper">
+              <div
+                v-for="(step, i) in selectedDO.statusHistory"
+                :key="i"
+                class="step"
+                :class="stepClass(i, selectedDO.statusHistory)"
+              >
+                <div class="step-icon">
+                  <span v-if="i < selectedDO.statusHistory.length - 1"><i data-lucide="check"></i></span>
+                  <span v-else-if="selectedDO.statusTerakhir === 'Terkirim'"><i data-lucide="check"></i></span>
+                  <span v-else><i data-lucide="circle"></i></span>
+                </div>
+                <div class="step-body">
+                  <div class="step-label" v-text="step.status"></div>
+                  <div class="step-date" v-text="step.waktu"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol update status (jika belum Terkirim) -->
+            <div style="margin-top:1.2rem;" v-if="selectedDO.statusTerakhir !== 'Terkirim'">
+              <button class="btn btn-primary btn-sm" @click="updateStatus(selectedDO)">
+                <i data-lucide="arrow-right"></i> Maju ke Status Berikutnya
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tracking-grid -->
+
+    </div><!-- /container -->
+
+    <!-- ======================================================
+         MODAL FORM BUAT DO BARU
+    ====================================================== -->
+    <div class="modal-overlay" v-if="showFormDO" @click.self="tutupFormDO">
+      <div class="modal-box">
+        <h3><i data-lucide="truck"></i> Buat Delivery Order Baru</h3>
+
+        <!-- Nomor DO (auto-generate, read-only) -->
+        <div class="form-group" style="margin-bottom:.8rem;">
+          <label>Nomor DO (auto-generate)</label>
+          <input type="text" :value="nomorDOBaru" readonly style="background:#f0f4f8;cursor:not-allowed;" />
+        </div>
+
+        <!-- NIM -->
+        <div class="form-group" style="margin-bottom:.8rem;">
+          <label>NIM *</label>
+          <input type="text" v-model="formDO.nim" :class="{'input-invalid': errDO.nim}" placeholder="Misal: 048123456" />
+          <div class="field-error" v-if="errDO.nim">{{ errDO.nim }}</div>
+        </div>
+
+        <!-- Nama -->
+        <div class="form-group" style="margin-bottom:.8rem;">
+          <label>Nama Mahasiswa *</label>
+          <input type="text" v-model="formDO.nama" :class="{'input-invalid': errDO.nama}" placeholder="Nama lengkap" />
+          <div class="field-error" v-if="errDO.nama">{{ errDO.nama }}</div>
+        </div>
+
+        <!-- UT-Daerah – untuk menentukan pilihan ekspedisi -->
+        <div class="form-group" style="margin-bottom:.8rem;">
+          <label>UT-Daerah *</label>
+          <select v-model="formDO.upbjj" :class="{'input-invalid': errDO.upbjj}">
+            <option value="">— Pilih UT-Daerah —</option>
+            <option v-for="u in upbjjList" :key="u.kode" :value="u.kode">{{ u.nama }}</option>
+          </select>
+          <div class="field-error" v-if="errDO.upbjj">{{ errDO.upbjj }}</div>
+        </div>
+
+        <!-- Ekspedisi (dependent: berdasarkan UT-Daerah yang dipilih) -->
+        <div class="form-group" style="margin-bottom:.8rem;" v-show="formDO.upbjj">
+          <label>Ekspedisi *</label>
+          <select v-model="formDO.ekspedisi" :class="{'input-invalid': errDO.ekspedisi}">
+            <option value="">— Pilih Ekspedisi —</option>
+            <option
+              v-for="eks in ekspedisiTersedia"
+              :key="eks"
+              :value="eks"
+            >{{ eks }}</option>
+          </select>
+          <div class="field-error" v-if="errDO.ekspedisi">{{ errDO.ekspedisi }}</div>
+        </div>
+
+        <!-- Paket Bahan Ajar -->
+        <div class="form-group" style="margin-bottom:.8rem;">
+          <label>Paket Bahan Ajar *</label>
+          <select v-model="formDO.kodePaket" :class="{'input-invalid': errDO.kodePaket}">
+            <option value="">— Pilih Paket —</option>
+            <option v-for="p in paketBahanAjar" :key="p.kodePaket" :value="p.kodePaket">
+              {{ p.kodePaket }} – {{ p.namaPaket }}
+            </option>
+          </select>
+          <div class="field-error" v-if="errDO.kodePaket">{{ errDO.kodePaket }}</div>
+        </div>
+
+        <!-- Detail isi paket (muncul setelah paket dipilih) -->
+        <div class="paket-detail" v-if="paketDipilih">
+          <strong><i data-lucide="book-open"></i> Isi paket:</strong>
+          <ul>
+            <li v-for="buku in paketDipilih.isi" :key="buku.kode">
+              {{ buku.kode }} – {{ buku.judul }}
+            </li>
+          </ul>
+          <div style="margin-top:.5rem;font-weight:700;color:#1a4e8a;">
+            Total Harga: {{ formatRupiah(paketDipilih.harga) }}
+          </div>
+        </div>
+
+        <!-- Tanggal Kirim -->
+        <div class="form-group" style="margin-bottom:.8rem;margin-top:.8rem;">
+          <label>Tanggal Kirim *</label>
+          <div style="display:flex;gap:.5rem;align-items:center;">
+            <input type="date" v-model="formDO.tanggalKirim" :class="{'input-invalid': errDO.tanggalKirim}" style="flex:1;" />
+            <button class="btn btn-secondary btn-sm" @click="setTanggalHariIni" type="button">Hari Ini</button>
+          </div>
+          <div class="field-error" v-if="errDO.tanggalKirim">{{ errDO.tanggalKirim }}</div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" @click="tutupFormDO">Batal</button>
+          <button class="btn btn-success" @click="simpanDO"><i data-lucide="check"></i> Buat DO</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div class="toast" v-if="toast.show">{{ toast.pesan }}</div>
+
+  </div><!-- /tracking-app -->
+
+  <!-- Scripts -->
+  <script src="js/dataBahanAjar.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script src="https://unpkg.com/vue@2/dist/vue.js"></script>
+  <script src="js/tracking-app.js"></script>
+</body>
+</html>

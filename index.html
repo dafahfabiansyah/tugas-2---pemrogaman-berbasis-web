@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SITTA – Sistem Informasi Tata Kelola Bahan Ajar UT</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .hero {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: #1565C0;
+      color: #fff;
+    }
+    .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: .6rem; }
+    .hero p  { font-size: 1rem; opacity: .85; max-width: 520px; line-height: 1.6; }
+    .menu-cards {
+      display: flex;
+      gap: 1.4rem;
+      margin-top: 2.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .menu-card {
+      background: rgba(255,255,255,.1);
+      border: 2px solid #FFC107;
+      border-radius: 14px;
+      padding: 1.8rem 2.2rem;
+      width: 240px;
+      cursor: pointer;
+      transition: background .2s, transform .2s, border-color .2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .7rem;
+      color: #fff;
+    }
+    .menu-card:hover { background: #FFC107; color: #1a2a4a; transform: translateY(-4px); }
+    .menu-card .icon { line-height: 1; }
+    .menu-card h3 { font-size: 1rem; font-weight: 700; }
+    .menu-card p  { font-size: .82rem; opacity: .82; line-height: 1.4; text-align: center; }
+    .badge-ut {
+      margin-top: 2rem;
+      background: #FFC107;
+      color: #1a2a4a;
+      border-radius: 20px;
+      padding: .35rem 1rem;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">
+      <span><i data-lucide="graduation-cap"></i> SITTA – Universitas Terbuka</span>
+    </div>
+    <nav>
+      <a href="index.html" class="active">Beranda</a>
+      <a href="stok.html">Stok Bahan Ajar</a>
+      <a href="tracking.html">Tracking DO</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1><i data-lucide="book-open"></i> Sistem SITTA</h1>
+    <p>Sistem Informasi Tata Kelola Bahan Ajar Universitas Terbuka — kelola stok, pemesanan, dan pengiriman bahan ajar di seluruh UT Daerah.</p>
+
+    <div class="menu-cards">
+      <a href="stok.html" class="menu-card">
+        <div class="icon"><i data-lucide="package"></i></div>
+        <h3>Stok Bahan Ajar</h3>
+        <p>Pantau dan kelola stok bahan ajar seluruh UT Daerah secara real-time.</p>
+      </a>
+      <a href="tracking.html" class="menu-card">
+        <div class="icon"><i data-lucide="truck"></i></div>
+        <h3>Tracking Delivery Order</h3>
+        <p>Buat dan lacak status pengiriman DO bahan ajar ke mahasiswa.</p>
+      </a>
+    </div>
+
+  </section>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>

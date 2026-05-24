@@ -61,7 +61,7 @@
             <label for="filterUpbjj">UT-Daerah</label>
             <select id="filterUpbjj" v-model="filter.upbjj">
               <option value="">— Semua UT-Daerah —</option>
-              <option v-for="u in upbjjList" :key="u.kode" :value="u.kode">{{ u.nama }}</option>
+              <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
             </select>
           </div>
 
@@ -218,7 +218,7 @@
             <label>UT-Daerah *</label>
             <select v-model="formTambah.upbjj" :class="{'input-invalid': errors.upbjj}">
               <option value="">— Pilih —</option>
-              <option v-for="u in upbjjList" :key="u.kode" :value="u.kode">{{ u.nama }}</option>
+              <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
             </select>
             <div class="field-error" v-if="errors.upbjj">{{ errors.upbjj }}</div>
           </div>
@@ -316,8 +316,8 @@
   </div><!-- /stok-app -->
 
   <!-- Scripts -->
-  <script src="js/dataBahanAjar.js"></script>
   <script src="https://unpkg.com/vue@2/dist/vue.js"></script>
+  <script src="js/dataBahanAjar.js"></script>
   <script src="js/stok-app.js"></script>
 </body>
 </html>

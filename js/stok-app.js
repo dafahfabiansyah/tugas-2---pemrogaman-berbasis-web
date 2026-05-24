@@ -10,11 +10,11 @@ var stokApp = new Vue({
   // DATA PROPERTIES
   // ─────────────────────────────────────────────
   data: {
-    // Referensi data dummy
-    upbjjList: upbjjList,
-    kategoriList: kategoriList,
-    stokBahanAjar: stokBahanAjar.map(function (item) {
-      return Object.assign({}, item); // shallow copy agar tidak mutable langsung
+    // Referensi data dummy (dari app = Vue instance di dataBahanAjar.js)
+    upbjjList: app.upbjjList,
+    kategoriList: app.kategoriList,
+    stokBahanAjar: app.stok.map(function (item, i) {
+      return Object.assign({ id: i + 1 }, item); // tambah id, shallow copy
     }),
 
     // ── Filter & Sort ──

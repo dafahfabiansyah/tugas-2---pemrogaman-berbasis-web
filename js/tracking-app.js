@@ -19,79 +19,45 @@ var trackingApp = new Vue({
   // DATA PROPERTIES
   // ─────────────────────────────────────────────
   data: {
-    upbjjList:      upbjjList,
-    paketBahanAjar: paketBahanAjar,
+    // Referensi data dari app (Vue instance di dataBahanAjar.js)
+    upbjjList: app.upbjjList,
+    pengirimanList: app.pengirimanList,
+    paketBahanAjar: app.paket.map(function (p) {
+      return {
+        kodePaket: p.kode,
+        namaPaket: p.nama,
+        harga:     p.harga,
+        isi: p.isi.map(function (kode) {
+          var found = app.stok.find(function (s) { return s.kode === kode; });
+          return { kode: kode, judul: found ? found.judul : kode };
+        }),
+      };
+    }),
 
-    // Daftar DO yang sudah dibuat (seed data awal)
-    doList: [
-      {
-        nomorDO:      'DO2025-001',
-        nim:          '048100001',
-        nama:         'Andi Pratama',
-        upbjj:        'UPBJJ-UT Jakarta',
-        ekspedisi:    'JNE Regular',
-        kodePaket:    'PKT-FEKON-01',
-        namaPaket:    'Paket Semester 1 - Manajemen',
-        isiBuku: [
-          { kode: 'EKMA4111', judul: 'Pengantar Bisnis' },
-          { kode: 'EKMA4210', judul: 'Akuntansi Keuangan Menengah' },
-          { kode: 'EKMA4370', judul: 'Kewirausahaan' },
-        ],
-        tanggalKirim: '2025-03-10',
-        totalHarga:   420000,
-        statusTerakhir: 'Terkirim',
-        statusHistory: [
-          { status: 'Pesanan Dibuat',           waktu: '10 Mar 2025, 09:00' },
-          { status: 'Diproses Gudang',           waktu: '10 Mar 2025, 11:30' },
-          { status: 'Diserahkan ke Ekspedisi',   waktu: '11 Mar 2025, 08:00' },
-          { status: 'Dalam Pengiriman',          waktu: '11 Mar 2025, 14:00' },
-          { status: 'Terkirim',                  waktu: '13 Mar 2025, 10:45' },
-        ],
-      },
-      {
-        nomorDO:      'DO2025-002',
-        nim:          '048200055',
-        nama:         'Siti Rahayu',
-        upbjj:        'UPBJJ-UT Bandung',
-        ekspedisi:    'JNE Express',
-        kodePaket:    'PKT-FKIP-01',
-        namaPaket:    'Paket Semester 1 - PGSD',
-        isiBuku: [
-          { kode: 'PDGK4201', judul: 'Pembelajaran PKn di SD' },
-          { kode: 'PDGK4502', judul: 'Pengembangan Kurikulum' },
-        ],
-        tanggalKirim: '2025-04-02',
-        totalHarga:   280000,
+    // Daftar DO dari app.tracking (seed data awal)
+    doList: Object.keys(app.tracking).map(function (nomorDO) {
+      var d = app.tracking[nomorDO];
+      var paket = app.paket.find(function (p) { return p.kode === d.paket; });
+      return {
+        nomorDO:        nomorDO,
+        nim:            d.nim,
+        nama:           d.nama,
+        upbjj:          app.upbjjList[0],
+        ekspedisi:      d.ekspedisi,
+        kodePaket:      d.paket,
+        namaPaket:      paket ? paket.nama : d.paket,
+        isiBuku:        paket ? paket.isi.map(function (kode) {
+          var found = app.stok.find(function (s) { return s.kode === kode; });
+          return { kode: kode, judul: found ? found.judul : kode };
+        }) : [],
+        tanggalKirim:   d.tanggalKirim,
+        totalHarga:     d.total,
         statusTerakhir: 'Dalam Pengiriman',
-        statusHistory: [
-          { status: 'Pesanan Dibuat',           waktu: '02 Apr 2025, 08:15' },
-          { status: 'Diproses Gudang',           waktu: '02 Apr 2025, 10:00' },
-          { status: 'Diserahkan ke Ekspedisi',   waktu: '03 Apr 2025, 09:00' },
-          { status: 'Dalam Pengiriman',          waktu: '03 Apr 2025, 16:00' },
-        ],
-      },
-      {
-        nomorDO:      'DO2025-003',
-        nim:          '048300099',
-        nama:         'Budi Santoso',
-        upbjj:        'UPBJJ-UT Surabaya',
-        ekspedisi:    'JNE Regular',
-        kodePaket:    'PKT-FTIK-01',
-        namaPaket:    'Paket Semester 1 - Sistem Informasi',
-        isiBuku: [
-          { kode: 'MSIM4301', judul: 'Sistem Informasi Manajemen' },
-          { kode: 'MSIM4206', judul: 'Analisis Perancangan Sistem Informasi' },
-          { kode: 'MATA4110', judul: 'Kalkulus I' },
-        ],
-        tanggalKirim: '2025-04-15',
-        totalHarga:   460000,
-        statusTerakhir: 'Pesanan Dibuat',
-        statusHistory: [
-          { status: 'Pesanan Dibuat', waktu: '15 Apr 2025, 14:00' },
-        ],
-      },
-    ],
-
+        statusHistory:  d.perjalanan.map(function (p) {
+          return { status: p.keterangan, waktu: p.waktu };
+        }),
+      };
+    }),
     selectedDO: null,
     searchDO:   '',
 
@@ -146,10 +112,8 @@ var trackingApp = new Vue({
 
     /** Ekspedisi tersedia berdasarkan UT-Daerah dipilih */
     ekspedisiTersedia: function () {
-      var vm = this;
-      if (!vm.formDO.upbjj) return [];
-      var upbjj = vm.upbjjList.find(function (u) { return u.kode === vm.formDO.upbjj; });
-      return upbjj ? upbjj.ekspedisi : [];
+      if (!this.formDO.upbjj) return [];
+      return this.pengirimanList.map(function (p) { return p.nama; });
     },
 
     /** Summary strip */

@@ -195,7 +195,7 @@
           <label>UT-Daerah *</label>
           <select v-model="formDO.upbjj" :class="{'input-invalid': errDO.upbjj}">
             <option value="">— Pilih UT-Daerah —</option>
-            <option v-for="u in upbjjList" :key="u.kode" :value="u.kode">{{ u.nama }}</option>
+            <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
           </select>
           <div class="field-error" v-if="errDO.upbjj">{{ errDO.upbjj }}</div>
         </div>
@@ -262,8 +262,8 @@
   </div><!-- /tracking-app -->
 
   <!-- Scripts -->
-  <script src="js/dataBahanAjar.js"></script>
   <script src="https://unpkg.com/vue@2/dist/vue.js"></script>
+  <script src="js/dataBahanAjar.js"></script>
   <script src="js/tracking-app.js"></script>
 </body>
 </html>

@@ -158,15 +158,7 @@ var stokApp = new Vue({
         console.warn(msg);
       }
     },
-  },
 
-  // ─────────────────────────────────────────────  // LIFECYCLE HOOKS
-  // ─────────────────────────────────────────────
-  mounted: function () {
-    lucide.createIcons();
-  },
-  updated: function () {
-    lucide.createIcons();
   },
 
   // ─────────────────────────────────────────────  // METHODS

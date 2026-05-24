@@ -223,16 +223,6 @@ var trackingApp = new Vue({
   },
 
   // ─────────────────────────────────────────────
-  // LIFECYCLE HOOKS
-  // ─────────────────────────────────────────────
-  mounted: function () {
-    lucide.createIcons();
-  },
-  updated: function () {
-    lucide.createIcons();
-  },
-
-  // ─────────────────────────────────────────────
   // METHODS
   // ─────────────────────────────────────────────
   methods: {
@@ -287,7 +277,6 @@ var trackingApp = new Vue({
       // Update referensi di doList juga
       var idx = this.doList.findIndex(function (d) { return d.nomorDO === doItem.nomorDO; });
       if (idx !== -1) Vue.set(this.doList, idx, this.selectedDO);
-
       this.tampilkanToast('Status diperbarui: ' + statusBaru);
     },
 

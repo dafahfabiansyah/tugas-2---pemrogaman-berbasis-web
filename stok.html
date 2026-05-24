@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -11,7 +11,7 @@
 
   <!-- Navbar -->
   <header class="navbar">
-    <div class="brand"><i data-lucide="graduation-cap"></i> SITTA – Universitas Terbuka</div>
+    <div class="brand">🎓 SITTA – Universitas Terbuka</div>
     <nav>
       <a href="index.html">Beranda</a>
       <a href="stok.html" class="active">Stok Bahan Ajar</a>
@@ -24,7 +24,7 @@
     <!-- Page Header -->
     <div class="page-header">
       <div class="container" style="margin-bottom:0;padding-bottom:0;">
-        <h1><i data-lucide="package"></i> Stok Bahan Ajar</h1>
+        <h1>📦 Stok Bahan Ajar</h1>
         <p>Kelola dan pantau stok bahan ajar seluruh UT Daerah</p>
       </div>
     </div>
@@ -39,21 +39,21 @@
         </div>
         <div class="summary-card">
           <div class="val val-aman" v-text="jumlahAman"></div>
-          <div class="lbl"><i data-lucide="check-circle"></i> Aman</div>
+          <div class="lbl">✅ Aman</div>
         </div>
         <div class="summary-card">
           <div class="val val-menipis" v-text="jumlahMenipis"></div>
-          <div class="lbl"><i data-lucide="alert-triangle"></i> Menipis</div>
+          <div class="lbl">⚠️ Menipis</div>
         </div>
         <div class="summary-card">
           <div class="val val-kosong" v-text="jumlahKosong"></div>
-          <div class="lbl"><i data-lucide="x-circle"></i> Kosong</div>
+          <div class="lbl">❌ Kosong</div>
         </div>
       </div>
 
       <!-- Filter & Sort Card -->
       <div class="card">
-        <div class="card-title"><i data-lucide="sliders-horizontal"></i> Filter &amp; Pengurutan</div>
+        <div class="card-title">⚙️ Filter &amp; Pengurutan</div>
         <div class="filter-grid">
 
           <!-- Filter UT-Daerah (dependent) -->
@@ -99,19 +99,19 @@
         <div class="checkbox-row" style="margin-top:.9rem;">
           <label>
             <input type="checkbox" v-model="filter.hanyaMenipis" />
-            <i data-lucide="alert-triangle"></i> Tampilkan hanya stok menipis (qty &lt; safety)
+            ⚠️ Tampilkan hanya stok menipis (qty &lt; safety)
           </label>
           <label>
             <input type="checkbox" v-model="filter.hanyaKosong" />
-            <i data-lucide="x-circle"></i> Tampilkan hanya stok kosong (qty = 0)
+            ❌ Tampilkan hanya stok kosong (qty = 0)
           </label>
-          <button class="btn btn-reset btn-sm" @click="resetFilter"><i data-lucide="rotate-ccw"></i> Reset Filter</button>
+          <button class="btn btn-reset btn-sm" @click="resetFilter">🔄 Reset Filter</button>
         </div>
       </div>
 
       <!-- Tombol Tambah -->
       <div style="margin-bottom:1rem; display:flex; justify-content:flex-end;">
-        <button class="btn btn-success" @click="bukaFormTambah"><i data-lucide="plus"></i> Tambah Bahan Ajar</button>
+        <button class="btn btn-success" @click="bukaFormTambah">➕ Tambah Bahan Ajar</button>
       </div>
 
       <!-- Tabel Stok -->
@@ -166,15 +166,15 @@
                 <td v-text="item.safety"></td>
                 <td v-text="formatRupiah(item.harga)"></td>
                 <td>
-                  <span v-if="item.qty === 0" class="badge badge-kosong"><i data-lucide="x-circle"></i> Kosong</span>
-                  <span v-else-if="item.qty < item.safety" class="badge badge-menipis"><i data-lucide="alert-triangle"></i> Menipis</span>
-                  <span v-else class="badge badge-aman"><i data-lucide="check-circle"></i> Aman</span>
+                  <span v-if="item.qty === 0" class="badge badge-kosong">❌ Kosong</span>
+                  <span v-else-if="item.qty < item.safety" class="badge badge-menipis">⚠️ Menipis</span>
+                  <span v-else class="badge badge-aman">✅ Aman</span>
                 </td>
                 <td>
                   <span v-html="item.catatanHTML" style="font-size:.82rem;"></span>
                 </td>
                 <td>
-                  <button class="btn btn-warning btn-sm" @click="bukaFormEdit(item)"><i data-lucide="pencil"></i> Edit</button>
+                  <button class="btn btn-warning btn-sm" @click="bukaFormEdit(item)">✏️ Edit</button>
                 </td>
               </tr>
             </tbody>
@@ -194,7 +194,7 @@
     ====================================================== -->
     <div class="modal-overlay" v-if="showFormTambah" @click.self="tutupFormTambah">
       <div class="modal-box">
-        <h3><i data-lucide="plus-circle"></i> Tambah Bahan Ajar Baru</h3>
+        <h3>➕ Tambah Bahan Ajar Baru</h3>
         <div class="form-group" style="margin-bottom:.8rem;">
           <label>Kode Mata Kuliah *</label>
           <input type="text" v-model="formTambah.kode" :class="{'input-invalid': errors.kode}" placeholder="Misal: EKMA4111" />
@@ -257,7 +257,7 @@
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" @click="tutupFormTambah">Batal</button>
-          <button class="btn btn-success" @click="simpanTambah"><i data-lucide="check"></i> Simpan</button>
+          <button class="btn btn-success" @click="simpanTambah">✔️ Simpan</button>
         </div>
       </div>
     </div>
@@ -267,7 +267,7 @@
     ====================================================== -->
     <div class="modal-overlay" v-if="showFormEdit" @click.self="tutupFormEdit">
       <div class="modal-box">
-        <h3><i data-lucide="pencil"></i> Edit Stok Bahan Ajar</h3>
+        <h3>✏️ Edit Stok Bahan Ajar</h3>
         <p style="font-size:.85rem;color:#555;margin-bottom:1rem;">
           <strong v-text="formEdit.kode"></strong> – <span v-text="formEdit.judul"></span>
         </p>
@@ -305,7 +305,7 @@
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" @click="tutupFormEdit">Batal</button>
-          <button class="btn btn-warning" @click="simpanEdit"><i data-lucide="check"></i> Update</button>
+          <button class="btn btn-warning" @click="simpanEdit">✔️ Update</button>
         </div>
       </div>
     </div>
@@ -317,7 +317,6 @@
 
   <!-- Scripts -->
   <script src="js/dataBahanAjar.js"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
   <script src="https://unpkg.com/vue@2/dist/vue.js"></script>
   <script src="js/stok-app.js"></script>
 </body>
